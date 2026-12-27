@@ -1,6 +1,6 @@
 {
   "01_rag_scraping": {
-    "last_updated": "2026-12-27T08:01:34.627128Z",
+    "last_updated": "2026-12-27T15:10:47.310315Z",
     "total_records": 271
   },
   "hashes": [
@@ -768,37 +768,37 @@
     "813573e291c1ad76c7fe82ad639bd133c3c074aca108f00ebc2333eb82888760"
   ],
   "total_records": 797,
-  "last_sync": "2026-12-27T08:01:34.856492Z",
+  "last_sync": "2026-12-27T15:10:47.471913Z",
   "03_ai_agent_security": {
-    "last_updated": "2026-12-27T08:01:34.759869Z",
+    "last_updated": "2026-12-27T15:10:47.399598Z",
     "total_records": 97
   },
   "04_vulnerability_research": {
-    "last_updated": "2026-12-27T08:01:34.766477Z",
+    "last_updated": "2026-12-27T15:10:47.403838Z",
     "total_records": 9
   },
   "05_cloud_devsecops": {
-    "last_updated": "2026-12-27T08:01:34.847197Z",
+    "last_updated": "2026-12-27T15:10:47.465300Z",
     "total_records": 171
   },
   "02_web3_smart_contract": {
-    "last_updated": "2026-12-27T08:01:34.690224Z",
+    "last_updated": "2026-12-27T15:10:47.360662Z",
     "total_records": 115
   },
   "06_compiler_errors": {
-    "last_updated": "2026-12-27T08:01:34.855390Z",
+    "last_updated": "2026-12-27T15:10:47.471061Z",
     "total_records": 122
   },
   "07_binary_analysis_forensics": {
-    "last_updated": "2026-12-27T08:01:34.855817Z",
+    "last_updated": "2026-12-27T15:10:47.471419Z",
     "total_records": 4
   },
   "08_captcha_automation_solver": {
-    "last_updated": "2026-12-27T08:01:34.856131Z",
+    "last_updated": "2026-12-27T15:10:47.471644Z",
     "total_records": 4
   },
   "09_captcha_architectures_evolution": {
-    "last_updated": "2026-12-27T08:01:34.856471Z",
+    "last_updated": "2026-12-27T15:10:47.471893Z",
     "total_records": 4
   }
 }

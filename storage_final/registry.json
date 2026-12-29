@@ -1,7 +1,7 @@
 {
   "01_rag_scraping": {
-    "last_updated": "2026-12-29T04:06:09.107123Z",
-    "total_records": 275
+    "last_updated": "2026-12-29T14:18:21.381830Z",
+    "total_records": 276
   },
   "hashes": [
     "c2bedf6e20ddb9da9ec58197ae816ed154b14a2423e6d8aa93d6807c56083f09",
@@ -776,40 +776,42 @@
     "0e51b89b5b2c5d3740dc446983d84c104e6b8a3c4b19c43cc4c72c1862bf8381",
     "dbda2fc51ad75c4980f270fadab6f4d2f13d3700474b8e32f785130b2da7e0cb",
     "c34f338ebf0985bd53e50d36c3b9e087ff830de73cad187911e96cc73f0ffd02",
-    "dc2e02eb4a5bb8cc2a4e36f565a64cf234b315e2e0406eb44f8330d6453c08e1"
+    "dc2e02eb4a5bb8cc2a4e36f565a64cf234b315e2e0406eb44f8330d6453c08e1",
+    "1dd689801810d6c0152d062978308c975b51972cdcc70e42a544e9b020981294",
+    "ad613be3dfdba7e66d89f02b46330487813d2143be76693325a2582ce5d54d5c"
   ],
-  "total_records": 808,
-  "last_sync": "2026-12-29T04:06:09.386271Z",
+  "total_records": 810,
+  "last_sync": "2026-12-29T14:18:21.684255Z",
   "03_ai_agent_security": {
-    "last_updated": "2026-12-29T04:06:09.255090Z",
-    "total_records": 100
+    "last_updated": "2026-12-29T14:18:21.556591Z",
+    "total_records": 101
   },
   "04_vulnerability_research": {
-    "last_updated": "2026-12-29T04:06:09.262765Z",
+    "last_updated": "2026-12-29T14:18:21.565155Z",
     "total_records": 9
   },
   "05_cloud_devsecops": {
-    "last_updated": "2026-12-29T04:06:09.367600Z",
+    "last_updated": "2026-12-29T14:18:21.671406Z",
     "total_records": 175
   },
   "02_web3_smart_contract": {
-    "last_updated": "2026-12-29T04:06:09.186468Z",
+    "last_updated": "2026-12-29T14:18:21.462743Z",
     "total_records": 115
   },
   "06_compiler_errors": {
-    "last_updated": "2026-12-29T04:06:09.383831Z",
+    "last_updated": "2026-12-29T14:18:21.682753Z",
     "total_records": 122
   },
   "07_binary_analysis_forensics": {
-    "last_updated": "2026-12-29T04:06:09.384718Z",
+    "last_updated": "2026-12-29T14:18:21.683391Z",
     "total_records": 4
   },
   "08_captcha_automation_solver": {
-    "last_updated": "2026-12-29T04:06:09.385427Z",
+    "last_updated": "2026-12-29T14:18:21.683777Z",
     "total_records": 4
   },
   "09_captcha_architectures_evolution": {
-    "last_updated": "2026-12-29T04:06:09.386235Z",
+    "last_updated": "2026-12-29T14:18:21.684229Z",
     "total_records": 4
   }
 }

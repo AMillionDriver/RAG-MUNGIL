@@ -10,6 +10,7 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 from core.judge_engine import SmartJudgeBot
+from core.ai_judge import TwoStageJudge
 from core.explorer_engine import AutonomousExplorer, ResilientHttpClient
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -84,7 +85,7 @@ SOURCE_ADAPTER_REGISTRY = {
     "hackernews": run_hackernews_adapter
 }
 
-def run_crawler_for_domain(domain_id: str):
+def run_crawler_for_domain(domain_id: str, no_ai_judge: bool = False, stage1_queue: bool = False):
     domain_dir = os.path.join(DOMAINS_DIR, domain_id)
     config_file = os.path.join(domain_dir, "config.json")
 
@@ -96,7 +97,18 @@ def run_crawler_for_domain(domain_id: str):
 
     github_token = os.environ.get("GITHUB_TOKEN", "")
     http = ResilientHttpClient(token=github_token, timeout=20)
-    judge = SmartJudgeBot(config=config)
+    bot_judge = SmartJudgeBot(config=config)
+    queue_path = os.path.join(domain_dir, "data", "pending_ai.jsonl") if stage1_queue else None
+    use_ai = (not no_ai_judge) and (not stage1_queue) and bool(config.get("require_ai_judge", True))
+    judge = TwoStageJudge(bot_judge=bot_judge, config=config, require_ai_judge=use_ai, queue_path=queue_path)
+    if stage1_queue:
+        print(f"[STAGE-1 QUEUE MODE] Kandidat lolos Stage 1 / hidden-gem dikirim ke: {queue_path}")
+    elif use_ai:
+        ok, status_msg = judge.ai_judge.is_available()
+        if not ok:
+            print(f"[AI JUDGE UNAVAILABLE] {status_msg} — mode fail-closed aktif (tidak ada data masuk tanpa approval AI).")
+        else:
+            print(f"[AI JUDGE] {status_msg} | Threshold: {judge.ai_threshold} pts | Hidden-Gem Adaptive: {judge.allow_hidden_gem}")
     explorer = AutonomousExplorer(http=http, judge=judge, config=config, domain_dir=domain_dir)
 
     print("==========================================================")
@@ -126,9 +138,11 @@ def run_crawler_for_domain(domain_id: str):
 def main():
     parser = argparse.ArgumentParser(description="Generic RAG-Mungil Harvester Runner")
     parser.add_argument("--domain", type=str, default="01_rag_scraping", help="ID domain yang ingin diharvest")
+    parser.add_argument("--no-ai-judge", action="store_true", help="Nonaktifkan Stage-2 AI judge (khusus debug offline)")
+    parser.add_argument("--stage1-queue", action="store_true", help="Simpan kandidat lolos Stage 1 ke data/pending_ai.jsonl untuk AI worker VPS")
     args = parser.parse_args()
 
-    run_crawler_for_domain(args.domain)
+    run_crawler_for_domain(args.domain, no_ai_judge=args.no_ai_judge, stage1_queue=args.stage1_queue)
 
 if __name__ == "__main__":
     main()

@@ -66,6 +66,12 @@ export const DOMAIN_DEFINITIONS: Record<
     description: 'reCAPTCHA v2 vs v3 risk scoring comparison, Cloudflare Turnstile WASM Proof-of-Work, hCaptcha privacy dynamic scaling, and server-side siteverify token protocols.',
     keywords: ['recaptcha v2', 'recaptcha v3', 'turnstile', 'hcaptcha', 'siteverify', 'risk score', 'proof of work', 'wasm pow', 'step-up challenge'],
   },
+  '10_security_knowledge_base': {
+    file: 'domains/10_security_knowledge_base/data/10_security_knowledge_base_clean.jsonl',
+    name: 'Primary Security Knowledge Base (OWASP, MITRE ATT&CK, SigmaHQ)',
+    description: 'Two-stage judged (passive heuristic bot + local AI judge) knowledge base curated from OWASP CheatSheetSeries, MITRE ATT&CK Enterprise STIX, and SigmaHQ detection rules.',
+    keywords: ['owasp', 'mitre att&ck', 'sigma', 'hardening', 'detection rule', 'mitigation', 'xss', 'sql injection', 'ssrf', 'csrf'],
+  },
 };
 
 let cachedRecords: CorpusRecord[] | null = null;

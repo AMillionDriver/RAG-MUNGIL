@@ -4,7 +4,7 @@ import { tokenizeCodeAndText } from './bm25.js';
 export class SemanticVectorEngine {
   private corpus: CorpusRecord[] = [];
   private vocabulary: Map<string, number> = new Map();
-  private docVectors: Map<string, number[]> = new Map();
+  private docVectors: Map<string, Map<number, number>> = new Map();
   private idf: Map<string, number> = new Map();
 
   public index(corpus: CorpusRecord[]): void {
@@ -28,47 +28,39 @@ export class SemanticVectorEngine {
       }
     }
 
-    // Top informative vocabulary terms (frequency between 1 and numDocs)
     let vocabIndex = 0;
     const N = corpus.length || 1;
     for (const [term, df] of docFreq.entries()) {
-      // Keep terms with reasonable signal
       this.vocabulary.set(term, vocabIndex++);
-      const idfValue = Math.log((N + 1) / (df + 1)) + 1;
-      this.idf.set(term, idfValue);
+      this.idf.set(term, Math.log((N + 1) / (df + 1)) + 1);
     }
 
-    // Step 2: Build TF-IDF dense/sparse vector for each document
-    const vocabSize = this.vocabulary.size;
+    // Step 2: Build sparse TF-IDF vector for each document
     for (const { id, tokens } of docTokensList) {
-      const vector = new Array<number>(vocabSize).fill(0);
       const tf = new Map<string, number>();
-
       for (const t of tokens) {
         tf.set(t, (tf.get(t) || 0) + 1);
       }
 
+      const vec = new Map<number, number>();
       let normSq = 0;
       for (const [t, count] of tf.entries()) {
         const vIdx = this.vocabulary.get(t);
         if (vIdx !== undefined) {
-          const tfVal = Math.log(count + 1);
-          const idfVal = this.idf.get(t) || 1;
-          const weight = tfVal * idfVal;
-          vector[vIdx] = weight;
+          const weight = Math.log(count + 1) * (this.idf.get(t) || 1);
+          vec.set(vIdx, weight);
           normSq += weight * weight;
         }
       }
 
-      // Normalize vector
       const norm = Math.sqrt(normSq);
       if (norm > 0) {
-        for (let i = 0; i < vocabSize; i++) {
-          vector[i] /= norm;
+        for (const [vIdx, weight] of vec.entries()) {
+          vec.set(vIdx, weight / norm);
         }
       }
 
-      this.docVectors.set(id, vector);
+      this.docVectors.set(id, vec);
     }
   }
 
@@ -76,22 +68,18 @@ export class SemanticVectorEngine {
     const queryTokens = tokenizeCodeAndText(query);
     if (queryTokens.length === 0 || this.vocabulary.size === 0) return [];
 
-    const vocabSize = this.vocabulary.size;
-    const queryVec = new Array<number>(vocabSize).fill(0);
     const tf = new Map<string, number>();
-
     for (const t of queryTokens) {
       tf.set(t, (tf.get(t) || 0) + 1);
     }
 
+    const queryVec = new Map<number, number>();
     let qNormSq = 0;
     for (const [t, count] of tf.entries()) {
       const vIdx = this.vocabulary.get(t);
       if (vIdx !== undefined) {
-        const tfVal = Math.log(count + 1);
-        const idfVal = this.idf.get(t) || 1;
-        const weight = tfVal * idfVal;
-        queryVec[vIdx] = weight;
+        const weight = Math.log(count + 1) * (this.idf.get(t) || 1);
+        queryVec.set(vIdx, weight);
         qNormSq += weight * weight;
       }
     }
@@ -99,8 +87,8 @@ export class SemanticVectorEngine {
     const qNorm = Math.sqrt(qNormSq);
     if (qNorm === 0) return [];
 
-    for (let i = 0; i < vocabSize; i++) {
-      queryVec[i] /= qNorm;
+    for (const [vIdx, weight] of queryVec.entries()) {
+      queryVec.set(vIdx, weight / qNorm);
     }
 
     const results: Array<{ record: CorpusRecord; score: number }> = [];
@@ -113,15 +101,15 @@ export class SemanticVectorEngine {
       const docVec = this.docVectors.get(doc.id);
       if (!docVec) continue;
 
-      // Cosine similarity between normalized vectors
       let dotProduct = 0;
-      for (let i = 0; i < vocabSize; i++) {
-        if (queryVec[i] !== 0 && docVec[i] !== 0) {
-          dotProduct += queryVec[i] * docVec[i];
+      for (const [vIdx, qWeight] of queryVec.entries()) {
+        const dWeight = docVec.get(vIdx);
+        if (dWeight !== undefined) {
+          dotProduct += qWeight * dWeight;
         }
       }
 
-      if (dotProduct > 0.05) {
+      if (dotProduct > 0) {
         results.push({ record: doc, score: dotProduct });
       }
     }

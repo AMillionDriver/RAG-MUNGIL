@@ -67,5 +67,9 @@
     "https://github.com/SYSTRAN/faster-whisper",
     "https://github.com/ultralytics/ultralytics",
     "https://github.com/berstend/puppeteer-extra"
-  ]
+  ],
+  "ai_judge_model": "qwen2.5:1.5b",
+  "require_ai_judge": true,
+  "allow_hidden_gem_to_ai": true,
+  "ai_judge_threshold": 70
 }

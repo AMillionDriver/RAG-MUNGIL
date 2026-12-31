@@ -113,9 +113,9 @@ class LocalAIJudge:
             return 0
         if bool(parsed.get("is_empty_or_trivial_stub", False)):
             return 0
-        score = 0
-        if bool(parsed.get("matches_domain_topic", False)):
-            score += 20
+        if not bool(parsed.get("matches_domain_topic", False)):
+            return 0
+        score = 20
         if bool(parsed.get("has_deep_technical_substance", False)):
             score += 25
         if bool(parsed.get("has_actionable_code_or_spec", False)):
@@ -151,7 +151,7 @@ class LocalAIJudge:
             "format": "json",
             "options": {
                 "temperature": 0.0,
-                "num_predict": 170,
+                "num_predict": 240,
             },
             "messages": [
                 {"role": "system", "content": JUDGE_SYSTEM_PROMPT},

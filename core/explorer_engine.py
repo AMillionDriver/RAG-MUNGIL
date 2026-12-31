@@ -98,6 +98,11 @@ class AutonomousExplorer:
         ingestion_targets = config.get("ingestion_targets", {})
         self.source_file_patterns: List[str] = ingestion_targets.get("source_file_patterns", [])
         self.max_source_files: int = ingestion_targets.get("max_source_files", 3)
+        # Link Hopper depth guard to prevent off-topic drift
+        self.link_hopper_enabled: bool = bool(config.get("link_hopper_enabled", True))
+        self.max_hop_depth: int = int(config.get("max_hop_depth", 1))
+        self.max_hops_per_repo: int = int(config.get("max_hops_per_repo", 3))
+        self._hop_depth: int = 0
 
         os.makedirs(self.raw_dir, exist_ok=True)
         self.history = self._load_history()
@@ -276,7 +281,9 @@ class AutonomousExplorer:
 
         self.visited_repos.add(repo_full_name)
 
-        # Recursive Link Hopper (maksimal 8 investigasi per repo)
+        # Bounded Link Hopper (max depth & hops per repo to prevent topic drift)
+        if not self.link_hopper_enabled or self._hop_depth >= self.max_hop_depth:
+            return
         outbound_repos = re.findall(r"github\.com/([a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+)", full_content)
         probed = 0
         IGNORED_PREFIXES = [
@@ -298,10 +305,14 @@ class AutonomousExplorer:
                 continue
 
             if cand != repo_full_name and cand not in self.visited_repos and cand not in self.rejected_items:
-                print(f"   ↳ [Link Hopper] Menginvestigasi referensi: {cand}")
-                self.probe_outbound_repo(cand)
+                print(f"   ↳ [Link Hopper d={self._hop_depth + 1}/{self.max_hop_depth}] Menginvestigasi referensi: {cand}")
+                self._hop_depth += 1
+                try:
+                    self.probe_outbound_repo(cand)
+                finally:
+                    self._hop_depth -= 1
                 probed += 1
-                if probed >= 8:
+                if probed >= self.max_hops_per_repo:
                     break
 
     # === Sumber Non-GitHub: Artikel Web via RSS/Atom Feed ===
